@@ -113,22 +113,43 @@ styleSheet.innerText = `
 `;
 document.head.appendChild(styleSheet);
 
-// Interactive Contact Form Handling
+// Interactive Contact Form Handling (Supabase)
+const SUPABASE_URL = "https://tsquhzsgqrzdusospdal.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzcXVoenNncXJ6ZHVzb3NwZGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTY1MTMsImV4cCI6MjExMjc5MjUxM30.tye03RaQ-jTRk_i1C7rmxG2YGyUBLda73T1z82wP61g";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 const contactForm = document.getElementById('form');
 if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const submitBtn = contactForm.querySelector('button[type="submit"]');
-        const originalText = submitBtn.innerText;
-        
-        submitBtn.innerText = 'Sending... 🚀';
-        submitBtn.style.background = '#27ae60';
-        
-        setTimeout(() => {
-            alert('Thank you, Ibrahim! Your message has been sent successfully. I will get back to you soon.');
-            contactForm.reset();
-            submitBtn.innerText = originalText;
-            submitBtn.style.background = '';
-        }, 1200);
-    });
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = contactForm.querySelector('input[type="text"]')?.value.trim() || '';
+    const email = contactForm.querySelector('input[type="email"]')?.value.trim() || '';
+    const messages = contactForm.querySelector('textarea')?.value.trim() || '';
+
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerText;
+    submitBtn.innerText = 'Sending... ⏳';
+    submitBtn.style.background = '#27ae60';
+    submitBtn.disabled = true;
+
+    const { error } = await supabaseClient
+      .from('messages')
+      .insert([{ name, email, messages }]);
+
+    submitBtn.disabled = false;
+
+    if (error) {
+      console.error('Supabase error:', error);
+      alert('حصل خطأ أثناء إرسال الرسالة، جرّب مرة أخرى.');
+      submitBtn.innerText = originalText;
+      submitBtn.style.background = '';
+      return;
+    }
+
+    alert('Thank you, Ibrahim! Your message has been sent successfully. I will get back to you soon.');
+    contactForm.reset();
+    submitBtn.innerText = originalText;
+    submitBtn.style.background = '';
+  });
 }

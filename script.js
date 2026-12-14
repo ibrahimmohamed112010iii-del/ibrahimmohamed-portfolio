@@ -147,7 +147,7 @@ if (contactForm) {
       return;
     }
 
-    alert('Thank you, Ibrahim! Your message has been sent successfully. I will get back to you soon.');
+    alert(`Thank you, ${name}! Your message has been sent successfully. I will get back to you soon.`);
     contactForm.reset();
     submitBtn.innerText = originalText;
     submitBtn.style.background = '';

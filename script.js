@@ -134,22 +134,33 @@ if (contactForm) {
     submitBtn.disabled = true;
 
     const { error } = await supabaseClient
-      .from('messages')
-      .insert([{ name, email, messages }]);
+  .from('messages')
+  .insert([{ name, email, messages }]);
 
-    submitBtn.disabled = false;
+submitBtn.disabled = false;
 
-    if (error) {
-      console.error('Supabase error:', error);
-      alert('حصل خطأ أثناء إرسال الرسالة، جرّب مرة أخرى.');
-      submitBtn.innerText = originalText;
-      submitBtn.style.background = '';
-      return;
-    }
+if (error) {
+  console.error('Supabase error:', error);
+  alert('حصل خطأ أثناء إرسال الرسالة، جرب مرة أخرى');
+  submitBtn.innerText = originalText;
+  submitBtn.style.background = '';
+  return;
+}
 
-    alert(`Thank you, ${name}! Your message has been sent successfully. I will get back to you soon.`);
-    contactForm.reset();
-    submitBtn.innerText = originalText;
-    submitBtn.style.background = '';
+try {
+  await emailjs.send('service_48xw7qs', 'template_wgbgtol', {
+    name: name,
+    email: email,
+    message: messages,
+    title: 'Portfolio Contact Message',
+  });
+} catch (mailError) {
+  console.error('EmailJS error:', mailError);
+}
+
+alert(`Thank you, ${name}! Your message has been sent successfully. I will get back to you soon.`);
+contactForm.reset();
+submitBtn.innerText = originalText;
+submitBtn.style.background = '';
   });
 }

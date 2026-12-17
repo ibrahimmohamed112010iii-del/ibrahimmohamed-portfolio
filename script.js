@@ -126,41 +126,35 @@ if (contactForm) {
     const name = contactForm.querySelector('input[type="text"]')?.value.trim() || '';
     const email = contactForm.querySelector('input[type="email"]')?.value.trim() || '';
     const messages = contactForm.querySelector('textarea')?.value.trim() || '';
-
     const submitBtn = contactForm.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerText;
-    submitBtn.innerText = 'Sending... ⏳';
+
+    submitBtn.innerText = 'Sending...';
     submitBtn.style.background = '#27ae60';
     submitBtn.disabled = true;
 
-    const { error } = await supabaseClient
-  .from('messages')
-  .insert([{ name, email, messages }]);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, messages })
+      });
 
-submitBtn.disabled = false;
+      const data = await response.json();
 
-if (error) {
-  console.error('Supabase error:', error);
-  alert('حصل خطأ أثناء إرسال الرسالة، جرب مرة أخرى');
-  submitBtn.innerText = originalText;
-  submitBtn.style.background = '';
-  return;
-}
-
-try {
-  await emailjs.send('service_48xw7qs', 'template_wgbgtol', {
-    name: name,
-    email: email,
-    message: messages,
-    title: 'Portfolio Contact Message',
-  });
-} catch (mailError) {
-  console.error('EmailJS error:', mailError);
-}
-
-alert(`Thank you, ${name}! Your message has been sent successfully. I will get back to you soon.`);
-contactForm.reset();
-submitBtn.innerText = originalText;
-submitBtn.style.background = '';
+      if (!response.ok) {
+        alert(data.error || 'حدث خطأ أثناء إرسال الرسالة.');
+      } else {
+        alert(`Thank you, ${name}! Your message has been sent successfully. I will get back to you soon.`);
+        contactForm.reset();
+      }
+    } catch (err) {
+      console.error('Request error:', err);
+      alert('تعذر الاتصال بالخادم.');
+    } finally {
+      submitBtn.innerText = originalText;
+      submitBtn.style.background = '';
+      submitBtn.disabled = false;
+    }
   });
 }
